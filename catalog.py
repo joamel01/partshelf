@@ -71,7 +71,10 @@ def store_file(folder, name, raw, pdf):
     else:
         try:
             with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as img:
-                fmt = img.format
+                # The JPEG decoder can report MPO for a multi-picture camera JPEG.
+                # Preview its primary frame and keep the original file intact.
+                fmt = "JPEG" if img.format == "MPO" else img.format
+                check(fmt in ("JPEG", "PNG", "WEBP"))
                 check(img.width * img.height <= 50000000)
                 img.thumbnail((720, 720))
                 preview = ImageOps.exif_transpose(img).convert("RGBA")

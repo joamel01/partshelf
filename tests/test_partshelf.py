@@ -76,6 +76,28 @@ class PartShelfTests(unittest.TestCase):
         self.client.delete("/api/parts/2?revision=" + second["revision"], headers=WRITE)
         self.assertEqual(len(list((self.root / "files").iterdir())), 2)
 
+    def test_multi_picture_jpeg_on_existing_part(self):
+        buf = io.BytesIO()
+        primary = Image.new("RGB", (1200, 800), "red")
+        secondary = Image.new("RGB", (600, 400), "blue")
+        primary.save(buf, format="MPO", save_all=True, append_images=[secondary])
+        original = buf.getvalue()
+        with Image.open(io.BytesIO(original)) as image:
+            self.assertEqual(image.format, "MPO")
+        part = self.save(dict(name="Sensor", quantity=2))
+        saved = self.save(dict(part, cover=0), [("sensor.jpg", original)])
+        self.assertEqual(saved["files"][0]["mime"], "image/jpeg")
+        self.assertEqual(saved["history"], part["history"])
+        self.assertEqual(self.get_bytes("/files/1/0/original"), original)
+        with Image.open(io.BytesIO(self.get_bytes("/files/1/0/thumb"))) as preview:
+            self.assertEqual(preview.size, (720, 480))
+            self.assertGreater(preview.getpixel((0, 0))[0], 240)
+        name = self.client.post("/api/backups", headers=WRITE).json["name"]
+        backup = self.get_bytes("/backups/" + name)
+        self.save(dict(saved, keep=[]))
+        self.assertEqual(self.upload_backup(backup).status_code, 200)
+        self.assertEqual(self.get_bytes("/files/1/0/original"), original)
+
     def test_restore_with_originals_and_safety_copy(self):
         raw = photo("green")
         doc = b"%PDF-1.4\n%%EOF"
