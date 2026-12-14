@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PartShelf · Component library</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/atelier.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body><a href="#heading" class="at-skip-link">Skip to library</a>
+  <div id="shade" hidden></div>
+  <aside id="sidebar">
+    <div class="at-brand"><span class="at-brand-mark"><img src="/static/mark.svg" width="24" alt=""></span><div><div class="at-brand-title">PartShelf</div><span class="at-brand-sub">COMPONENT LIBRARY</span></div></div>
+    <nav aria-label="Inventory">
+      <div class="at-eyebrow">Workspace</div>
+      <div id="sections"></div>
+      <div class="at-eyebrow">Categories</div>
+      <div id="categories"></div>
+    </nav>
+    <div class="tools">
+      <button id="backup" data-icon="database">Backups</button>
+      <button id="theme" data-icon="moon">Dark mode</button>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <button id="menu" class="at-btn icon" aria-label="Open menu" data-icon="menu"></button>
+      <div class="at-search"><span class="at-input-icon" data-icon="search"></span><input type="search" class="at-input" id="query" placeholder="Search name, ID, location, specs…" aria-label="Search components"><kbd class="at-search-meta at-kbd">/</kbd></div>
+      <div class="at-telemetry-pill"><i class="at-led at-led--green"></i>{{ 'LAN access' if lan else 'Local only' }}</div>
+      <button id="new" class="at-btn at-btn-primary" data-icon="plus" aria-label="Add component">Add component</button>
+    </header>
+    <div class="page">
+      <div class="title"><div><h1 id="heading" tabindex="-1">All components</h1><p id="summary" aria-live="polite"></p></div>
+        <div class="controls">
+          <button id="filter" class="at-btn" data-icon="filter">Filters</button>
+          <div class="at-seg-group">
+            <button id="grid" class="at-seg-btn" title="Grid view" aria-label="Grid view" data-icon="grid"></button>
+            <button id="list" class="at-seg-btn" title="Table view" aria-label="Table view" data-icon="list"></button>
+          </div>
+        </div>
+      </div>
+      <div id="filters" hidden>
+        <label>Location<select class="at-select" id="location"></select></label>
+        <label>Stock<select class="at-select" id="stock"><option value="">All levels</option><option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></label>
+        <label>Sort by<select class="at-select" id="sort"><option value="id">Newest first</option><option value="name">Name A–Z</option><option value="quantity">Lowest stock</option><option value="location">Location</option></select></label>
+        <button id="clear" class="at-btn">Reset</button>
+      </div>
+      <section id="results"></section>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"></dialog>
+  <dialog id="zoom"><button class="at-btn icon" aria-label="Close preview" data-icon="x"></button><img alt="Enlarged component"></dialog>
+  <div id="message" role="status" hidden></div>
+</body>
+</html>
